@@ -1,0 +1,35 @@
+{
+  "source": "MediaWisp web app (https://mediawisp.com/): src/core/audio, src/core/vad and the Silero VAD v6 weights",
+  "commit": "00c0b3361a1cc4619f80ff740a815d9e8d96b4ad",
+  "syncedOn": "2026-12-19",
+  "omitted": [
+    "src/core/audio/history.ts (editor only)",
+    "src/core/audio/peaks.ts (editor only)"
+  ],
+  "transformed": {
+    "src/core/audio/index.ts": "drops the exports of ./history and ./peaks; everything else is verbatim"
+  },
+  "files": {
+    "src/core/audio/analysis.ts": "a664dcba86ab8588f05312074d107fe6a052996e9b68aa6f4a946c0d0c31f01e",
+    "src/core/audio/config.ts": "f5597bb75e8367ffbdec1d4f67551bd172591f912cc5aa69038768a064890450",
+    "src/core/audio/edl-export.ts": "e2b851d58a5204480655e7937bb46ed9ef02b08f1400f98420431da9ead7cabc",
+    "src/core/audio/edl.ts": "277ce99eac37cae6df22fe3b9b8c5b2aad36ffd8eb7028006648939a0b8e3536",
+    "src/core/audio/pcm.ts": "1e184b8b45c1f51c1f036c94a06fb8227df4fc35fc6b4496f479c3544df0e6fa",
+    "src/core/audio/pipeline.ts": "d0e80282553d29d3f46279631669a1946a1aea5746638aa20adafc8a9af75a0b",
+    "src/core/audio/plan.ts": "1a20dd4f3b7a6d79c083090ebe4c5529c388afd99a1065f0f8ccf70b653b40f2",
+    "src/core/audio/ranges.ts": "a2af0801e9db871014840fa999415337687092f6f156abaa374d822785ade3b4",
+    "src/core/audio/render.ts": "0f0412bac5b113ed641c6d62a5c58b9cb0ef378014cd9649c2a0debf4b3fd157",
+    "src/core/audio/resample.ts": "3cd56b4d95f9c81f372cd5dec73076057af9a977e4595cfdbdaaca8b6b170ab6",
+    "src/core/audio/timemap.ts": "159e17991174eddc6085c785a649139b4d0473c6b2c76b2682ea81ae94879eca",
+    "src/core/audio/types.ts": "314f674945d96889d79bc3b56e3c04bf1cd2ad3817eb3d0f6092eb15f54a100b",
+    "src/core/audio/wav.ts": "577c545932aaa90713b40548cf797a89076c7a06494b2e280f4f801bca5351e6",
+    "src/core/audio/index.ts": "440e4a2a33e535a383f5a6000209848c38f4ec709befe8e822ed78fd043ea57c",
+    "src/core/vad/index.ts": "dc2ea7ffd39cd39e5913c6d8465be7134b4b72f8fe145375f852ed6b61f8cfcc",
+    "src/core/vad/run.ts": "6c8a4f4bcf12bef029e2069b4682fabf40256ef9217e30eab2ae6596946fd37b",
+    "src/core/vad/silero.ts": "b4e5246365da75ebb8c64366559d8db4bba437ae658eae250275443cd48a1d9a",
+    "src/core/vad/speech.ts": "edefbc32d0c4b2f3163de17b8c2eab0a0ef9d6f57490cd0d70e751ff8301772b",
+    "assets/silero-vad-16k.bin": "f20faf850b1f5820aab2d47839fd80c7009db496702390156b86743ec80206bb",
+    "tests/fixtures/vad/silero-reference.json": "47557501269cda2a83ebe6b75ecddf5912bdb554d1f4df911b876cda99f0329c",
+    "tests/helpers/signals.ts": "d88a3f70f7582810c1a3ea2cb057f269cd6443a76f1ffc9b66af4e6444adae2d"
+  }
+}
