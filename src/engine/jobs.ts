@@ -22,6 +22,7 @@ import { EngineError, isAbortError, toEngineError } from './errors';
 import { resolveDetection, type DetectionOptions, type ResolvedDetection } from './options';
 import { assertAbsent, defaultFormatFor, expandPath, resolveOutput, resolveSidecar, statInput, type InputFile, type OutputFormat } from './paths';
 import {
+  cutsText,
   formatSeconds,
   percent,
   reviewAdvice,
@@ -246,17 +247,26 @@ function checkEdlFormat(value: string | undefined, path: string | undefined): Ed
 
 export interface AnalyzeRequest extends DetectionOptions {
   inputPath: string;
-  /** Return the edit decision list inline in this format (it is only written to a file by remove with dryRun). */
+  /** Return the edit decision list inline in this format. With `edlPath` it only picks the file's format. */
   edlFormat?: EdlFormat | undefined;
   /** Put the source file name (not its path) into a JSON EDL. Off by default: EDLs are often shared. */
   includeFileName?: boolean | undefined;
   /** How many cuts to list (the first ones in time order). Default 20. */
   maxCuts?: number | undefined;
+  /**
+   * Write the edit decision list to this file (.json or .csv) instead of returning it, however long it is. The MCP tool does
+   * not offer this, because it never writes anything; the command line does.
+   */
+  edlPath?: string | undefined;
+  /** Replace an existing `edlPath`. Only the command line (`--force`) sets this. */
+  overwrite?: boolean | undefined;
 }
 
 export interface AnalyzeResult extends PlanReport {
   summary: string;
   edl?: { format: EdlFormat; content: string };
+  /** The file the edit decision list was written to (only when `edlPath` was given). */
+  edlPath: string | null;
   timings: Timings;
 }
 
@@ -273,20 +283,26 @@ export async function analyzeFile(request: AnalyzeRequest, context: EngineContex
   const started = performance.now();
   const resolved = resolveDetection(request);
   const maxCuts = checkMaxCuts(request.maxCuts);
-  const edlFormat = checkEdlFormat(request.edlFormat, undefined);
+  const edlFormat = checkEdlFormat(request.edlFormat, request.edlPath);
+  const overwrite = request.overwrite === true;
   const file = await statInput(request.inputPath);
+  const edlPath = request.edlPath === undefined ? null : await resolveSidecar(request.edlPath, 'edlPath', file, []);
+  if (edlPath && !overwrite) await assertAbsent(edlPath);
 
   try {
     const job = await planJob(file, resolved, ctx);
     const report = reportOf(job, maxCuts);
     const result: AnalyzeResult = {
-      summary: `${formatSeconds(report.result.removedSeconds)} of ${formatSeconds(report.result.originalSeconds)} (${report.result.removedPercent}%) would be removed in ${report.result.cutCount} cuts (${modeText(report)}).`,
+      summary: `${formatSeconds(report.result.removedSeconds)} of ${formatSeconds(report.result.originalSeconds)} (${report.result.removedPercent}%) would be removed in ${cutsText(report.result.cutCount)} (${modeText(report)}).`,
       ...report,
+      edlPath,
       timings: timingsOf(job, started, null),
     };
     if (edlFormat) {
       const content = edlText(job, edlFormat, request.includeFileName === true);
-      if (content.length > INLINE_EDL_LIMIT) {
+      if (edlPath) {
+        await writeTextOutput(edlPath, content, overwrite);
+      } else if (content.length > INLINE_EDL_LIMIT) {
         result.warnings.push('The edit decision list is too large to return inline; use remove_silence with dryRun and edlPath (or the CLI) to write it to a file.');
       } else {
         result.edl = { format: edlFormat, content };
@@ -395,7 +411,7 @@ export async function removeSilenceFile(request: RemoveRequest, context: EngineC
 
     const verb = dryRun ? 'Dry run' : `Wrote ${target.path}`;
     return {
-      summary: `${verb}: ${formatSeconds(report.result.resultSeconds)} from ${formatSeconds(report.result.originalSeconds)} (${report.result.removedPercent}% removed in ${report.result.cutCount} cuts, ${modeText(report)}).`,
+      summary: `${verb}: ${formatSeconds(report.result.resultSeconds)} from ${formatSeconds(report.result.originalSeconds)} (${report.result.removedPercent}% removed in ${cutsText(report.result.cutCount)}, ${modeText(report)}).`,
       ...report,
       dryRun,
       outputPath: dryRun ? null : target.path,

@@ -2,6 +2,15 @@ import { defaultMemoryLimitBytes } from './memory';
 
 export type Stage = 'reading' | 'decoding' | 'detecting' | 'writing' | 'encoding';
 
+/** What each stage is doing, in words for a progress line. */
+export const STAGE_TEXT: Record<Stage, string> = {
+  decoding: 'Decoding with ffmpeg',
+  reading: 'Reading the audio',
+  detecting: 'Looking for silence',
+  writing: 'Writing the result',
+  encoding: 'Encoding the result',
+};
+
 export interface ProgressEvent {
   stage: Stage;
   /** 0..1 within the stage, or `null` when the stage has no measurable progress (ffmpeg at work). */

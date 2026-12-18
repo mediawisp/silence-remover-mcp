@@ -116,7 +116,7 @@ describe('analyzeFile', () => {
     expect(result.reviewReason).toBeNull();
     expect(result.reviewAdvice).toBeNull();
     expect(result.warnings).toEqual([]);
-    expect(result.summary).toMatch(/^1\.2 s of 3\.5 s \(3\d\.\d%\) would be removed in 1 cuts \(volume threshold -40 dBFS\)\.$/);
+    expect(result.summary).toMatch(/^1\.2 s of 3\.5 s \(3\d\.\d%\) would be removed in 1 cut \(volume threshold -40 dBFS\)\.$/);
     expect(result.timings.writeMs).toBeNull();
     expect(result.edl).toBeUndefined();
 
@@ -326,6 +326,76 @@ describe('analyzeFile', () => {
       expect(lines[0]).toBe('index,start_frame,end_frame,start_seconds,end_seconds,duration_seconds,sample_rate');
       expect(lines).toHaveLength(1 + 2);
     });
+
+    describe('written to a file (the command line; the MCP tool is read-only and does not offer it)', () => {
+      it('goes to the file instead of coming back inline, in the format of its extension', async () => {
+        const dir = await tmp.make();
+        const path = await writeWav(join(dir, 'talk.wav'), twoPauses());
+        const json = await analyzeFile({ inputPath: path, edlPath: join(dir, 'cuts.json') });
+        expect(json.edlPath).toBe(join(dir, 'cuts.json'));
+        expect(json.edl).toBeUndefined();
+        expect((JSON.parse(await readFile(join(dir, 'cuts.json'), 'utf8')) as { removeRanges: unknown[] }).removeRanges).toHaveLength(2);
+
+        const csv = await analyzeFile({ inputPath: path, edlPath: join(dir, 'cuts.csv') });
+        expect(csv.edlPath).toBe(join(dir, 'cuts.csv'));
+        expect((await readFile(join(dir, 'cuts.csv'), 'utf8')).split('\n')[0]).toBe('index,start_frame,end_frame,start_seconds,end_seconds,duration_seconds,sample_rate');
+        expect(await listAll(dir)).toEqual(['cuts.csv', 'cuts.json', 'talk.wav']);
+      });
+
+      it('takes the format from edlFormat when the file name does not say', async () => {
+        const dir = await tmp.make();
+        const path = await writeWav(join(dir, 'talk.wav'), talk());
+        await analyzeFile({ inputPath: path, edlPath: join(dir, 'cuts.txt'), edlFormat: 'csv' });
+        expect(await readFile(join(dir, 'cuts.txt'), 'utf8').then((text) => text.split('\n')[0])).toBe(
+          'index,start_frame,end_frame,start_seconds,end_seconds,duration_seconds,sample_rate',
+        );
+        expect((await failure(analyzeFile({ inputPath: path, edlPath: join(dir, 'cuts.txt') }))).code).toBe('invalid-argument');
+      });
+
+      it('is written in full however long it is, where an inline one would be cut short', async () => {
+        const dir = await tmp.make();
+        // 1500 pauses: the list is far beyond what is returned inline.
+        const pieces = Array.from({ length: 1500 }, () => [
+          { kind: 'tone' as const, seconds: 0.2 },
+          { kind: 'silence' as const, seconds: 0.9 },
+        ]).flat();
+        const path = await writeWav(join(dir, 'many.wav'), buildMono(8000, pieces));
+        const inline = await analyzeFile({ inputPath: path, edlFormat: 'json' });
+        expect(inline.edl).toBeUndefined();
+        expect(inline.warnings.join(' ')).toMatch(/too large to return inline/);
+
+        const written = await analyzeFile({ inputPath: path, edlPath: join(dir, 'many.cuts.json') });
+        expect(written.warnings).toEqual([]);
+        const edl = JSON.parse(await readFile(join(dir, 'many.cuts.json'), 'utf8')) as { removeRanges: unknown[] };
+        expect(edl.removeRanges).toHaveLength(written.result.cutCount);
+        expect(edl.removeRanges.length).toBeGreaterThan(1400);
+      });
+
+      it('never replaces an existing file, unless told to, and never the input', async () => {
+        const dir = await tmp.make();
+        const path = await writeWav(join(dir, 'talk.wav'), talk());
+        const edlPath = join(dir, 'cuts.json');
+        await writeFile(edlPath, 'precious');
+        expect((await failure(analyzeFile({ inputPath: path, edlPath }))).code).toBe('output-exists');
+        expect(await readFile(edlPath, 'utf8')).toBe('precious');
+
+        await analyzeFile({ inputPath: path, edlPath, overwrite: true });
+        expect(await readFile(edlPath, 'utf8')).toContain('removeRanges');
+
+        const before = await sha256(path);
+        expect((await failure(analyzeFile({ inputPath: path, edlPath: path, edlFormat: 'json', overwrite: true }))).code).toBe('output-is-input');
+        expect(await sha256(path)).toBe(before);
+      });
+
+      it('fails before the analysis when the file already exists, and leaves nothing behind when the analysis fails', async () => {
+        const dir = await tmp.make();
+        const edlPath = join(dir, 'cuts.json');
+        const bad = join(dir, 'not-audio.wav');
+        await writeFile(bad, 'this is not audio at all');
+        expect((await failure(analyzeFile({ inputPath: bad, edlPath }))).code).toMatch(/invalid-audio|unsupported-format/);
+        expect(await listAll(dir)).toEqual(['not-audio.wav']);
+      });
+    });
   });
 
   describe('arguments and inputs', () => {
@@ -417,7 +487,7 @@ describe('removeSilenceFile', () => {
     expect(result.outputFormat).toBe('wav');
     expect(result.clippedSamples).toBe(0);
     expect(result.summary).toMatch(
-      new RegExp(`^Wrote ${out.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: 2\\.\\d s from 3\\.5 s \\(3\\d\\.\\d% removed in 1 cuts, volume threshold -40 dBFS\\)\\.$`),
+      new RegExp(`^Wrote ${out.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: 2\\.\\d s from 3\\.5 s \\(3\\d\\.\\d% removed in 1 cut, volume threshold -40 dBFS\\)\\.$`),
     );
     expect(await listAll(dir)).toEqual(['talk.trimmed.wav', 'talk.wav']);
     expect(await sha256(path)).toBe(hash);

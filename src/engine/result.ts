@@ -102,6 +102,9 @@ export function summarizeNoiseFloor(estimate: NoiseFloorEstimate, used: boolean)
   };
 }
 
+/** "1 cut", "3 cuts". */
+export const cutsText = (count: number): string => `${count} ${count === 1 ? 'cut' : 'cuts'}`;
+
 export const formatSeconds = (seconds: number): string => {
   if (seconds < 1) return `${Math.round(seconds * 1000)} ms`;
   if (seconds < 90) return `${round(seconds, 1)} s`;
