@@ -13,7 +13,7 @@ export type {
   Settings,
   Timings,
 } from './jobs';
-export { EngineError, isAbortError, toEngineError } from './errors';
+export { ENGINE_ERROR_CODES, EngineError, isAbortError, toEngineError } from './errors';
 export type { EngineErrorCode } from './errors';
 export { STAGE_TEXT } from './context';
 export type { EngineContext, ProgressEvent, Stage } from './context';

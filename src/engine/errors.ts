@@ -1,23 +1,27 @@
 import { CoreError } from '../core/audio';
 
-export type EngineErrorCode =
-  | 'invalid-argument'
-  | 'input-not-found'
-  | 'input-not-a-file'
-  | 'input-unreadable'
-  | 'input-empty'
-  | 'invalid-audio'
-  | 'unsupported-format'
-  | 'ffmpeg-missing'
-  | 'ffmpeg-failed'
-  | 'too-large'
-  | 'output-exists'
-  | 'output-is-input'
-  | 'output-unwritable'
-  | 'empty-result'
-  | 'vad-model-invalid'
-  | 'cancelled'
-  | 'internal';
+/** Every code a failure can carry. The Agent Skill documents each one; a test keeps the two lists together. */
+export const ENGINE_ERROR_CODES = [
+  'invalid-argument',
+  'input-not-found',
+  'input-not-a-file',
+  'input-unreadable',
+  'input-empty',
+  'invalid-audio',
+  'unsupported-format',
+  'ffmpeg-missing',
+  'ffmpeg-failed',
+  'too-large',
+  'output-exists',
+  'output-is-input',
+  'output-unwritable',
+  'empty-result',
+  'vad-model-invalid',
+  'cancelled',
+  'internal',
+] as const;
+
+export type EngineErrorCode = (typeof ENGINE_ERROR_CODES)[number];
 
 /**
  * Every failure a caller can see. `message` says what went wrong; `hint` says what to do next, because the reader of these
