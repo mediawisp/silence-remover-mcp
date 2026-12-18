@@ -38,9 +38,27 @@ export function cleanEnv(extra: Record<string, string> = {}): Record<string, str
   return { ...getDefaultEnvironment(), PATH: process.env.PATH ?? '', ...extra };
 }
 
+/** How to start the program: extra flags for node itself, and optionally a launcher (a sandbox) that the whole command line runs inside. */
+export interface Launch {
+  /** Flags for node, before the script (`--import`, `--permission`, ...). */
+  nodeArgs?: string[];
+  /** Run this script instead of the build in this folder (the copy installed from the packed tarball). */
+  cli?: string;
+  /** A command line to put in front of node, e.g. `['sandbox-exec', '-p', profile]`: node and its arguments are appended. */
+  wrap?: string[];
+}
+
+/** The command and argument list that start `dist/cli.js <args>`. */
+export function commandLine(args: string[], launch: Launch = {}): { command: string; args: string[] } {
+  const node = [process.execPath, ...(launch.nodeArgs ?? []), launch.cli ?? CLI, ...args];
+  const [command, ...rest] = launch.wrap && launch.wrap.length > 0 ? [...launch.wrap, ...node] : node;
+  return { command: command!, args: rest };
+}
+
 /** Starts `node dist/cli.js <args>` as a separate process. */
-export function start(args: string[], options: { env?: Record<string, string>; stdin?: 'pipe' | 'ignore' } = {}): Started {
-  const child = spawn(process.execPath, [CLI, ...args], { env: cleanEnv(options.env), stdio: [options.stdin ?? 'ignore', 'pipe', 'pipe'] });
+export function start(args: string[], options: Launch & { env?: Record<string, string>; stdin?: 'pipe' | 'ignore' } = {}): Started {
+  const line = commandLine(args, options);
+  const child = spawn(line.command, line.args, { env: cleanEnv(options.env), stdio: [options.stdin ?? 'ignore', 'pipe', 'pipe'] });
   children.add(child);
   const output = { stdout: '', stderr: '' };
   child.stdout!.on('data', (chunk: Buffer) => (output.stdout += chunk.toString()));
@@ -53,7 +71,7 @@ export function start(args: string[], options: { env?: Record<string, string>; s
 }
 
 /** Runs `node dist/cli.js <args>` to the end. */
-export async function run(args: string[], options: { env?: Record<string, string> } = {}): Promise<Finished> {
+export async function run(args: string[], options: Launch & { env?: Record<string, string> } = {}): Promise<Finished> {
   return start(args, options).finished;
 }
 
@@ -72,8 +90,9 @@ afterEach(async () => {
 });
 
 /** A real MCP client (the official SDK) that starts the built server over stdio, exactly as an AI tool does. */
-export async function connect(options: { args?: string[]; env?: Record<string, string> } = {}): Promise<Connected> {
-  const transport = new StdioClientTransport({ command: process.execPath, args: [CLI, ...(options.args ?? [])], env: cleanEnv(options.env), stderr: 'pipe' });
+export async function connect(options: Launch & { args?: string[]; env?: Record<string, string> } = {}): Promise<Connected> {
+  const line = commandLine(options.args ?? [], options);
+  const transport = new StdioClientTransport({ command: line.command, args: line.args, env: cleanEnv(options.env), stderr: 'pipe' });
   let stderr = '';
   transport.stderr?.on('data', (chunk: Buffer) => (stderr += chunk.toString()));
   const client = new Client({ name: 'e2e-client', version: '0.0.0' });

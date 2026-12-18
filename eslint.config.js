@@ -82,9 +82,9 @@ export default defineConfig(
     },
   },
   {
-    files: ['scripts/**/*.{mjs,js}', 'tests/**/*.ts', '*.config.{ts,js}'],
+    files: ['scripts/**/*.{mjs,js}', 'tests/**/*.{ts,mjs}', '*.config.{ts,js}'],
     languageOptions: {
-      globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly', URL: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly' },
+      globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly', URL: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly', globalThis: 'readonly' },
     },
     rules: { 'no-console': 'off' },
   },
