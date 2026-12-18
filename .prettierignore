@@ -7,3 +7,5 @@ assets
 tests/fixtures
 # src/core is copied verbatim from the MediaWisp web app, which is its formatting source of truth.
 src/core
+# Generated from the build with verbatim license texts: scripts/notices.mjs
+THIRD-PARTY-NOTICES.md

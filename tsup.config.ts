@@ -14,6 +14,8 @@ export default defineConfig({
   // Readable output on purpose: this package is meant to be audited, and size is dominated by the 1.2 MB model, not the code.
   minify: false,
   sourcemap: false,
+  // The list of everything that went into the bundle: THIRD-PARTY-NOTICES.md is generated from it and a test checks it.
+  metafile: true,
   dts: { entry: { index: 'src/index.ts' } },
   define: {
     __PKG_VERSION__: JSON.stringify(pkg.version),
