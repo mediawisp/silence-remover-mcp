@@ -56,6 +56,20 @@ describe('toEngineError', () => {
     expect(error.message).toMatch(message);
   });
 
+  it("explains a refusal by Node's permission model, and which folder to allow", () => {
+    const denied = (permission: string, resource: string) =>
+      Object.assign(new Error('Access to this API has been restricted.'), { code: 'ERR_ACCESS_DENIED', permission, resource });
+    const read = toEngineError(denied('FileSystemRead', '/data/in'), { path: '/data/in/a.wav', access: 'read' });
+    expect(read.code).toBe('input-unreadable');
+    expect(read.message).toBe('Node\'s permission model does not allow reading "/data/in".');
+    expect(read.hint).toContain('--allow-fs-read=');
+    const write = toEngineError(denied('FileSystemWrite', '/data/out'), { path: '/data/out/a.wav', access: 'write' });
+    expect(write.code).toBe('output-unwritable');
+    expect(write.hint).toContain('--allow-fs-write=');
+    // A read that is refused while the output is being prepared is still a read: the error's own word counts, not the step.
+    expect(toEngineError(denied('FileSystemRead', '/data/out'), { path: '/data/out/a.wav', access: 'write' }).code).toBe('input-unreadable');
+  });
+
   it('tells the reader to use absolute paths when a file is not found', () => {
     expect(toEngineError(errno('ENOENT'), { path: 'x.wav', access: 'read' }).hint).toMatch(/absolute path/);
   });

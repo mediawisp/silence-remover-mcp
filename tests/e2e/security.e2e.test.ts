@@ -437,6 +437,16 @@ describe.skipIf(!permissionFlag)("under Node's permission model, with access to 
     expect(await listAll(f.out)).toEqual(flow.produces);
   });
 
+  it('a file outside the folders it was given is refused with an explanation, not an "unexpected error"', async () => {
+    const f = await fixture();
+    const elsewhere = await fixture();
+    const result = await run(['analyze', elsewhere.wav, '--quiet'], await confined(f));
+    expect(result.code).toBe(1);
+    expect(result.stderr).toMatch(/^Error \(input-unreadable\): Node's permission model does not allow reading "/);
+    expect(result.stderr).toContain('--allow-fs-read=');
+    expect(result.stderr).not.toContain('Unexpected error');
+  });
+
   it('a whole MCP session works', async () => {
     const f = await fixture();
     const connection = await connect(await confined(f));

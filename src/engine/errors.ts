@@ -113,6 +113,20 @@ export function toEngineError(error: unknown, context: ErrorContext = {}): Engin
               hint: 'On macOS, an app may need access to the folder (System Settings > Privacy & Security > Files and Folders).',
               cause: error,
             });
+      case 'ERR_ACCESS_DENIED': {
+        // Node's permission model (node --permission) refused the call. The error says which kind of access and for which path.
+        const denied = error as Errno & { permission?: string; resource?: string };
+        const target = denied.resource ? ` "${denied.resource}"` : where;
+        return denied.permission === 'FileSystemWrite' || (denied.permission === undefined && writing)
+          ? new EngineError('output-unwritable', `Node's permission model does not allow writing${target}.`, {
+              hint: 'Start node with --allow-fs-write=<folder> for the folder the result goes to.',
+              cause: error,
+            })
+          : new EngineError('input-unreadable', `Node's permission model does not allow reading${target}.`, {
+              hint: 'Start node with --allow-fs-read=<folder> for the folder the file is in.',
+              cause: error,
+            });
+      }
       case 'EISDIR':
         return new EngineError(writing ? 'output-unwritable' : 'input-not-a-file', `${where.trim() || 'The path'} is a folder, not a file.`, { cause: error });
       case 'ENOTDIR':
