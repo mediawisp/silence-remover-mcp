@@ -1,0 +1,7 @@
+# One line ending everywhere. The tests hash files byte for byte, and Prettier checks for LF, so a Windows checkout must not turn them into CRLF.
+* text=auto eol=lf
+
+*.bin binary
+*.wav binary
+*.mp3 binary
+*.tgz binary

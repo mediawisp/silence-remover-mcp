@@ -1,0 +1,44 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mediawisp/silence-remover-mcp",
+  "title": "MediaWisp Silence Remover",
+  "description": "Remove silence from local audio files: analyze, cut and batch, offline. No uploads, no telemetry.",
+  "version": "0.1.0",
+  "websiteUrl": "https://mediawisp.com/",
+  "repository": {
+    "url": "https://github.com/mediawisp/silence-remover-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@mediawisp/silence-remover-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MEDIAWISP_FFMPEG",
+          "description": "Optional. Full path to ffmpeg, if it is not on the PATH. ffmpeg is only needed for MP3, M4A, FLAC, OGG, Opus, AAC and video files; WAV works without it.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "MEDIAWISP_FFPROBE",
+          "description": "Optional. Full path to ffprobe, if it is not next to ffmpeg or on the PATH.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "MEDIAWISP_MAX_MEMORY_MB",
+          "description": "Optional. The most memory, in megabytes, one file may need. Larger files are refused with an explanation. Default: 40% of the RAM, between 1 and 8 GB.",
+          "isRequired": false,
+          "format": "number"
+        }
+      ]
+    }
+  ]
+}

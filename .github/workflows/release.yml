@@ -1,0 +1,47 @@
+name: Release
+
+# Runs when a version tag such as v0.1.0 is pushed. See RELEASING.md for the steps around it.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # npm provenance: the package says which commit and workflow built it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - name: The tag, package.json, server.json and CHANGELOG.md must agree
+        run: node scripts/release.mjs check "$GITHUB_REF_NAME"
+      - run: npm run check
+      - run: npm run test:e2e
+      - name: Pack
+        run: npm pack
+      - name: Publish to npm
+        run: npm publish --provenance --access public
+        env:
+          # An npm automation token stored as a repository secret. Leave the secret empty once npm trusted publishing is set up.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: GitHub release
+        run: |
+          node scripts/release.mjs notes "$GITHUB_REF_NAME" > release-notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file release-notes.md ./*.tgz
+        env:
+          GH_TOKEN: ${{ github.token }}
