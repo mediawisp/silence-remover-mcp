@@ -1,0 +1,85 @@
+{
+  "name": "@mediawisp/silence-remover-mcp",
+  "version": "0.1.0",
+  "description": "Remove silence from local audio files with an MCP server, a CLI and an Agent Skill. Silero VAD ported to pure TypeScript: no Python, no ONNX runtime, no uploads, no telemetry.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "agent-skills",
+    "silence-remover",
+    "remove-silence",
+    "audio",
+    "audio-processing",
+    "podcast",
+    "voice-activity-detection",
+    "vad",
+    "silero-vad",
+    "cli",
+    "local-first"
+  ],
+  "homepage": "https://mediawisp.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mediawisp/silence-remover-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mediawisp/silence-remover-mcp/issues"
+  },
+  "license": "MIT",
+  "author": "MediaWisp <hello@mediawisp.com> (https://mediawisp.com/)",
+  "type": "module",
+  "mcpName": "io.github.mediawisp/silence-remover-mcp",
+  "bin": {
+    "silence-remover-mcp": "dist/cli.js",
+    "mediawisp-silence": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "skills",
+    "CHANGELOG.md",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm test",
+    "bench": "node scripts/bench-vad.mjs",
+    "sync-core": "node scripts/sync-core.mjs",
+    "verify-core": "node scripts/sync-core.mjs --verify",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run check"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "tsup": "9.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

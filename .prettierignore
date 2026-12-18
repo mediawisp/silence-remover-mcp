@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.tmp
+package-lock.json
+assets
+tests/fixtures
+# src/core is copied verbatim from the MediaWisp web app, which is its formatting source of truth.
+src/core
