@@ -61,12 +61,13 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "npm run build && vitest run --config vitest.e2e.config.ts",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm test",
     "bench": "node scripts/bench-vad.mjs",
     "sync-core": "node scripts/sync-core.mjs",
     "verify-core": "node scripts/sync-core.mjs --verify",
     "prepack": "npm run build",
-    "prepublishOnly": "npm run check"
+    "prepublishOnly": "npm run check && npm run test:e2e"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
