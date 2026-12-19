@@ -27,6 +27,9 @@
     "url": "https://github.com/mediawisp/silence-remover-mcp/issues"
   },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "MediaWisp <hello@mediawisp.com> (https://mediawisp.com/)",
   "type": "module",
   "mcpName": "io.github.mediawisp/silence-remover-mcp",
