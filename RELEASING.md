@@ -1,7 +1,7 @@
 # Releasing
 
 For the maintainers. A release is a version tag: pushing it runs `.github/workflows/release.yml`, which repeats every check,
-publishes the package to npm with provenance, and creates the GitHub release. The MCP Registry entry is published by hand afterwards.
+publishes the package to npm with provenance, creates the GitHub release, and publishes the Official MCP Registry entry via GitHub Actions OIDC.
 
 ## One-time setup
 
@@ -11,8 +11,10 @@ publishes the package to npm with provenance, and creates the GitHub release. Th
 2. **npm**: a user that can publish to the `@mediawisp` scope, and an automation token saved as the repository secret `NPM_TOKEN`
    (Settings → Secrets and variables → Actions). After the first release you can switch to npm trusted publishing instead (package
    settings on npmjs.com → Trusted publisher → this repository and `release.yml`) and empty the secret.
-3. **MCP Registry**: the [`mcp-publisher`](https://github.com/modelcontextprotocol/registry) command, and a GitHub account that is
-   a member of the `mediawisp` organization (the name `io.github.mediawisp/silence-remover-mcp` is proven by that membership).
+3. **MCP Registry**: no secret or token is required. `.github/workflows/release.yml` authenticates as this repository with GitHub
+   Actions OIDC (`id-token: write`, `mcp-publisher login github-oidc`), which proves membership in the `mediawisp` organization
+   for `io.github.mediawisp/silence-remover-mcp`. (The interactive `mcp-publisher login github` flow does not cover GitHub
+   organization namespaces.)
 
 ## Each release
 
@@ -44,12 +46,12 @@ publishes the package to npm with provenance, and creates the GitHub release. Th
    check fails. Never publish the same version twice: if only the last step (the GitHub release) failed, create the release by
    hand with `gh release create`.
 
-5. Publish the registry entry once the package is on npm (the registry checks that the package exists and names this server in
-   its `mcpName`):
+5. Verify the Official MCP Registry entry once the workflow finishes (the registry checks that the package exists on npm and
+   names this server in its `mcpName`). To re-run only the MCP Registry publish step without re-publishing npm or the GitHub
+   release, trigger `workflow_dispatch` on `.github/workflows/release.yml`:
 
    ```bash
-   mcp-publisher login github
-   mcp-publisher publish          # reads server.json in the current folder
+   gh workflow run release.yml --ref main
    ```
 
 6. Check it from an empty folder, the way a user would meet it:
